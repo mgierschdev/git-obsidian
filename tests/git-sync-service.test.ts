@@ -82,6 +82,52 @@ describe("git sync service", () => {
     expect(commitEntry?.args[2]).toBe("2026-03-31T10:34:56.000Z-octocat");
   });
 
+  it("skips pushing when auto-push is disabled", async () => {
+    const events: string[] = [];
+    const runner = new FakeRunner((args) => {
+      if (args[0] === "status") {
+        return { stdout: " M note.md\n" };
+      }
+      return {};
+    });
+
+    const service = new GitSyncService({
+      runner,
+      conflictResolver: {
+        resolveFile: vi.fn(() => Promise.resolve()),
+      },
+      getSettings: () => ({
+        ...DEFAULT_SETTINGS,
+        autoPush: false,
+        githubUsername: "octocat",
+        githubToken: "token",
+        remoteUrl: "https://github.com/octocat/repo.git",
+        branch: "main",
+      }),
+      onEvent: (event) => {
+        events.push(`${event.type}:${event.message}`);
+      },
+      now: () => new Date(2026, 2, 31, 12, 34, 56),
+    });
+
+    const result = await service.sync();
+
+    expect(result.commitCreated).toBe(true);
+    expect(result.mergeResolved).toBe(false);
+    expect(result.pushed).toBe(false);
+    expect(result.message).toContain("Auto-push is disabled, so remote updates were not pushed.");
+    expect(events.some((event) => event.startsWith("commit:"))).toBe(true);
+    expect(events.some((event) => event.startsWith("push:"))).toBe(false);
+    expect(runner.history.map((entry) => entry.args[0])).toEqual([
+      "status",
+      "status",
+      "add",
+      "commit",
+      "fetch",
+      "merge",
+    ]);
+  });
+
   it("supports the user-requested fileName/date/userName commit template", async () => {
     const runner = new FakeRunner((args) => {
       if (args[0] === "status") {

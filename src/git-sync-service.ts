@@ -84,7 +84,7 @@ export class GitSyncService {
     }
 
     const mergeResolved = await this.fetchAndMerge(settings);
-    await this.push(settings);
+    const pushed = await this.pushIfEnabled(settings);
 
     const summaryParts = ["Git sync completed."];
     if (commitCreated) {
@@ -93,12 +93,15 @@ export class GitSyncService {
     if (mergeResolved) {
       summaryParts.push("Merge conflicts were preserved in note content.");
     }
+    if (!pushed) {
+      summaryParts.push("Auto-push is disabled, so remote updates were not pushed.");
+    }
 
     return {
       message: summaryParts.join(" "),
       commitCreated,
       mergeResolved,
-      pushed: true,
+      pushed,
     };
   }
 
@@ -121,6 +124,15 @@ export class GitSyncService {
     }
 
     await this.push(settings);
+  }
+
+  private async pushIfEnabled(settings: GitObsidianSettings): Promise<boolean> {
+    if (!settings.autoPush) {
+      return false;
+    }
+
+    await this.push(settings);
+    return true;
   }
 
   private async fetchAndMerge(settings: GitObsidianSettings): Promise<boolean> {

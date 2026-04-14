@@ -2,6 +2,7 @@ export interface GitObsidianSettings {
   syncIntervalMinutes: number;
   autoCommit: boolean;
   autoMerge: boolean;
+  autoPush: boolean;
   notifyOnError: boolean;
   notifyOnCommit: boolean;
   notifyOnMerge: boolean;
@@ -17,6 +18,7 @@ export const DEFAULT_SETTINGS: GitObsidianSettings = {
   syncIntervalMinutes: 2,
   autoCommit: true,
   autoMerge: true,
+  autoPush: true,
   notifyOnError: true,
   notifyOnCommit: true,
   notifyOnMerge: true,

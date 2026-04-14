@@ -73,6 +73,10 @@ export function validateSettingsForPersistence(
     errors.push("Auto-merge must be a boolean value.");
   }
 
+  if (typeof settings.autoPush !== "boolean") {
+    errors.push("Auto-push must be a boolean value.");
+  }
+
   if (typeof settings.notifyOnError !== "boolean") {
     errors.push("Error notifications must be a boolean value.");
   }

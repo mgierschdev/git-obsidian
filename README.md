@@ -1,6 +1,6 @@
 # Vault Git Sync
 
-Vault Git Sync is a desktop-only Obsidian plugin for syncing an existing vault repository with GitHub over HTTPS. It watches saved vault activity, creates a commit when needed, fetches and merges remote changes, pushes the configured branch, and lets you inspect Git history and file diffs without leaving Obsidian.
+Vault Git Sync is a desktop-only Obsidian plugin for syncing an existing vault repository with GitHub over HTTPS. It watches saved vault activity, creates a commit when needed, fetches and merges remote changes, optionally pushes the configured branch, and lets you inspect Git history and file diffs without leaving Obsidian.
 
 ## Highlights
 
@@ -98,6 +98,7 @@ Reload community plugins or restart Obsidian after each rebuild.
 - `syncIntervalMinutes`: Minutes to wait after the last saved vault change before automatic sync runs.
 - `autoCommit`: Create a commit automatically when local changes are detected before sync.
 - `autoMerge`: Merge remote changes automatically and preserve supported note conflicts when possible.
+- `autoPush`: Push fetched and merged local changes to the configured remote branch automatically.
 - `notifyOnError`: Show a notice when sync fails or configuration blocks Git operations.
 - `notifyOnCommit`: Show a notice when the plugin creates an automatic sync commit.
 - `notifyOnMerge`: Show a notice when the plugin resolves and completes a merge.
@@ -129,7 +130,7 @@ Supported commit template placeholders:
 3. It fetches the configured GitHub branch over HTTPS.
 4. It fast-forwards or merges `FETCH_HEAD`.
 5. If merge conflicts remain in supported note files, it preserves both versions in the note content and finishes the merge commit.
-6. It pushes `HEAD` to the configured branch.
+6. If `autoPush` is enabled, it pushes `HEAD` to the configured branch.
 
 ## Notes And Limitations
 
